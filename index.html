@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#2e3440" />
+  <meta name="description" content="Локальный трекер привычек с календарём, месячной матрицей и резервным копированием." />
+  <title>HabitFlow Pro — трекер привычек</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="workspace">
+    <!-- Левая панель навигации -->
+    <aside class="sidebar" aria-label="Боковое меню">
+      <div class="sidebar-brand">
+        <div class="brand-logo" aria-hidden="true">⚡</div>
+        <div>
+          <div class="brand-title">HabitFlow</div>
+          <div class="brand-badge">PRO v3.0</div>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav" aria-label="Главная навигация">
+        <div class="nav-section-label">Обзор</div>
+        <button class="nav-item active" data-view="dashboard" type="button" aria-current="page">
+          <span class="nav-icon">📊</span>
+          <span>Дашборд</span>
+        </button>
+        <button class="nav-item" data-view="matrix" type="button">
+          <span class="nav-icon">🗓️</span>
+          <span>Месячная матрица</span>
+        </button>
+        <button class="nav-item" data-view="today" type="button">
+          <span class="nav-icon">✅</span>
+          <span>На сегодня</span>
+        </button>
+
+        <div class="nav-section-label">Система</div>
+        <button class="nav-item" data-view="settings" type="button">
+          <span class="nav-icon">⚙️</span>
+          <span>Настройки и бэкап</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="sidebar-stat-row">
+          <span>Привычек</span>
+          <strong id="sidebarLimit">0 / 7</strong>
+        </div>
+        <button id="sidebarAddBtn" class="btn btn-primary full-width" type="button">
+          + Новая привычка
+        </button>
+      </div>
+    </aside>
+
+    <!-- Основная область -->
+    <div class="content-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <h1 id="viewTitle" class="page-title" tabindex="-1">Дашборд</h1>
+          <p id="currentDate" class="page-subtitle"></p>
+        </div>
+
+        <div class="topbar-controls">
+          <div class="month-nav" role="group" aria-label="Выбор месяца">
+            <button id="prevMonthBtn" class="icon-btn" type="button" title="Предыдущий месяц" aria-label="Предыдущий месяц">‹</button>
+            <span id="selectedMonthLabel" class="month-label"></span>
+            <button id="nextMonthBtn" class="icon-btn" type="button" title="Следующий месяц" aria-label="Следующий месяц">›</button>
+          </div>
+
+          <button id="soundToggleBtn" class="icon-btn" type="button" title="Звук отметки" aria-label="Выключить звук отметки" aria-pressed="true">🔊</button>
+
+          <div class="theme-picker-wrap">
+            <span aria-hidden="true">🎨</span>
+            <select id="themeSelect" class="theme-select" aria-label="Выбрать тему">
+              <option value="light">Light</option>
+              <option value="dark">Dark</option>
+              <option value="monochrome">Monochrome (TTY)</option>
+              <option value="nord">Nord (Linux)</option>
+              <option value="gruvbox">Gruvbox (Linux)</option>
+              <option value="catppuccin">Catppuccin</option>
+            </select>
+          </div>
+        </div>
+      </header>
+
+      <!-- VIEW 1: ДАШБОРД -->
+      <section id="view-dashboard" class="view-panel active">
+        <div class="kpi-grid">
+          <article class="kpi-card kpi-action" data-target-view="today" role="button" tabindex="0" aria-label="Открыть экран привычек на сегодня">
+            <span class="kpi-label">Сегодня</span>
+            <strong id="kpiToday" class="kpi-value">0%</strong>
+            <span id="kpiTodaySub" class="kpi-sub">0 из 0</span>
+          </article>
+          <article class="kpi-card kpi-action" data-target-view="matrix" role="button" tabindex="0" aria-label="Открыть месячную матрицу выбранного месяца">
+            <span class="kpi-label">За месяц</span>
+            <strong id="kpiMonth" class="kpi-value">0</strong>
+            <span id="kpiMonthSub" class="kpi-sub">отметок</span>
+          </article>
+          <article class="kpi-card">
+            <span class="kpi-label">Лучший streak</span>
+            <strong id="kpiStreak" class="kpi-value">0 дн.</strong>
+            <span class="kpi-sub">🔥 рекорд подряд</span>
+          </article>
+          <article class="kpi-card">
+            <span class="kpi-label">Привычек</span>
+            <strong id="kpiCount" class="kpi-value">0 / 7</strong>
+            <span class="kpi-sub">привычек в работе</span>
+          </article>
+        </div>
+
+        <div class="dashboard-grid">
+          <!-- Календарь месяца -->
+          <article class="panel-card">
+            <div class="panel-header">
+              <h2>Календарь активности</h2>
+              <span id="calendarMonthTitle" class="panel-badge"></span>
+            </div>
+            <div id="monthCalendar" class="calendar-grid" aria-label="Календарь активности. Нажмите дату, чтобы открыть её записи."></div>
+            <div class="calendar-legend" aria-label="Условные обозначения календаря">
+              <span><i class="legend-dot activity-low" aria-hidden="true"></i> Меньше</span>
+              <span><i class="legend-dot activity-medium" aria-hidden="true"></i> Средне</span>
+              <span><i class="legend-dot activity-high" aria-hidden="true"></i> Больше</span>
+              <span><i class="legend-dot today-day" aria-hidden="true"></i> Сегодня</span>
+            </div>
+          </article>
+
+          <!-- Кольцевая диаграмма выполнения за месяц -->
+          <article class="panel-card center-panel">
+            <div class="panel-header">
+              <h2>Выполнение за месяц</h2>
+              <span id="monthPlanSub" class="panel-badge">0 / 0</span>
+            </div>
+            <div class="donut-wrap">
+              <svg class="donut-svg" viewBox="0 0 160 160" role="img" aria-labelledby="monthDonutTitle monthDonutPercent">
+                <title id="monthDonutTitle">Процент выполнения плана за выбранный месяц</title>
+                <circle class="donut-track" cx="80" cy="80" r="62"></circle>
+                <circle id="monthDonutArc" class="donut-arc" cx="80" cy="80" r="62"></circle>
+              </svg>
+              <div class="donut-center">
+                <strong id="monthDonutPercent">0%</strong>
+                <span>план</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- Быстрая отметка на сегодня -->
+          <article class="panel-card">
+            <div class="panel-header">
+              <h2>Сегодняшние привычки</h2>
+              <button id="dashAddBtn" class="mini-link-btn" type="button">+ Добавить</button>
+            </div>
+            <div id="dashboardTodayList" class="dash-today-list"></div>
+          </article>
+
+          <!-- Распределение по привычкам -->
+          <article class="panel-card">
+            <div class="panel-header">
+              <h2>Вклад привычек за месяц</h2>
+              <span class="panel-badge">Топ</span>
+            </div>
+            <div class="breakdown-body">
+              <svg id="breakdownSvg" class="breakdown-svg" viewBox="0 0 160 160" role="img" aria-label="Распределение отметок по привычкам"></svg>
+              <div id="breakdownLegend" class="breakdown-legend"></div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- VIEW 2: МЕСЯЧНАЯ МАТРИЦА (1–31) -->
+      <section id="view-matrix" class="view-panel">
+        <article class="panel-card matrix-card">
+          <div class="panel-header matrix-header">
+            <div>
+              <h2>Месячный трекер (сетка 1–31)</h2>
+              <p class="panel-hint">Отмечайте дни начиная с создания привычки; будущие и более ранние ячейки недоступны</p>
+            </div>
+            <button id="matrixAddBtn" class="btn btn-primary" type="button">+ Привычка</button>
+          </div>
+          <div id="matrixWrapper" class="matrix-wrapper"></div>
+        </article>
+      </section>
+
+      <!-- VIEW 3: НА СЕГОДНЯ -->
+      <section id="view-today" class="view-panel">
+        <article class="progress-card" aria-label="Прогресс за сегодня">
+          <div class="progress-header">
+            <div>
+              <h2 class="section-title">Прогресс за сегодня</h2>
+              <p id="progressText" class="progress-subtitle">Нет привычек на сегодня</p>
+            </div>
+            <div class="today-progress-actions">
+              <button id="todayDetailsBtn" class="mini-link-btn" type="button">Заметки за сегодня</button>
+              <span id="progressPercent" class="progress-percent">0%</span>
+            </div>
+          </div>
+          <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <div id="progressFill" class="progress-fill" style="width: 0%"></div>
+          </div>
+        </article>
+
+        <div class="habits-toolbar">
+          <div class="tabs" role="tablist" aria-label="Фильтр привычек">
+            <button id="tabToday" class="tab-btn active" type="button" role="tab" aria-selected="true" aria-controls="habitsList">На сегодня</button>
+            <button id="tabAll" class="tab-btn" type="button" role="tab" aria-selected="false" aria-controls="habitsList">Все привычки</button>
+          </div>
+          <span id="habitLimitBadge" class="limit-badge">0 / 7 привычек</span>
+        </div>
+
+        <div id="habitsList" class="habits-list" role="tabpanel" aria-labelledby="tabToday" tabindex="0"></div>
+      </section>
+
+      <!-- VIEW 4: НАСТРОЙКИ И БЭКАП -->
+      <section id="view-settings" class="view-panel">
+        <div class="settings-grid">
+          <article class="panel-card">
+            <div class="panel-header">
+              <h2>Резервная копия данных</h2>
+            </div>
+            <p class="panel-hint">Привычки, история, тема и звук хранятся только в этом браузере. Экспортируйте JSON-файл, чтобы перенести данные или восстановить их после очистки браузера. Импорт проверяет файл и после вашего подтверждения заменяет текущие данные и настройки.</p>
+            <div class="settings-actions">
+              <button id="exportBtn" class="btn btn-primary" type="button">⬇ Экспорт JSON</button>
+              <label class="btn btn-secondary file-label">
+                ⬆ Импорт JSON
+                <input id="importInput" class="sr-only" type="file" accept="application/json,.json" aria-label="Выбрать JSON-файл для импорта" />
+              </label>
+              <button id="demoDataBtn" class="btn btn-secondary" type="button">✨ Загрузить демо-примеры</button>
+            </div>
+            <p class="panel-hint settings-note">Напоминания браузера приходят, пока эта страница открыта. Звук и системные уведомления можно отключить отдельно.</p>
+          </article>
+
+          <article class="panel-card">
+            <div class="panel-header">
+              <h2>Горячие клавиши</h2>
+            </div>
+            <ul class="shortcuts-list">
+              <li><kbd>N</kbd><span>Добавить новую привычку</span></li>
+              <li><kbd>1</kbd>–<kbd>7</kbd><span>Отметить привычку на сегодня</span></li>
+              <li><kbd>D</kbd><span>Перейти в Дашборд</span></li>
+              <li><kbd>M</kbd><span>Открыть Месячную матрицу</span></li>
+              <li><kbd>T</kbd><span>Открыть вкладку «На сегодня»</span></li>
+              <li><kbd>C</kbd><span>Сменить тему оформления</span></li>
+              <li><kbd>Esc</kbd><span>Закрыть модальное окно</span></li>
+            </ul>
+          </article>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- Модальное окно добавления / редактирования -->
+  <div id="habitModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-describedby="modalDescription" tabindex="-1">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="modalTitle">Новая привычка</h2>
+        <button id="closeModalBtn" class="icon-btn" type="button" aria-label="Закрыть">✕</button>
+      </div>
+
+      <p id="modalDescription" class="sr-only">Настройте название, оформление, расписание и время напоминания для привычки.</p>
+      <form id="habitForm" class="modal-form">
+        <input type="hidden" id="habitIdInput" />
+
+        <div class="form-group">
+          <label for="habitNameInput">Название (до 50 символов)</label>
+          <input id="habitNameInput" type="text" maxlength="50" required placeholder="Например: Читать 20 минут" />
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <span id="emojiPickerLabel" class="form-label">Иконка</span>
+            <div id="emojiPicker" class="picker-grid" role="group" aria-labelledby="emojiPickerLabel"></div>
+          </div>
+          <div class="form-group">
+            <span id="colorPickerLabel" class="form-label">Цвет</span>
+            <div id="colorPicker" class="picker-grid" role="group" aria-labelledby="colorPickerLabel"></div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <span class="form-label">Частота</span>
+          <div class="freq-options" role="group" aria-label="Частота выполнения">
+            <label class="radio-pill">
+              <input type="radio" name="frequency" value="daily" checked />
+              <span>Каждый день</span>
+            </label>
+            <label class="radio-pill">
+              <input type="radio" name="frequency" value="custom" />
+              <span>Выбранные дни</span>
+            </label>
+          </div>
+          <div id="daysPicker" class="days-picker hidden" role="group" aria-label="Дни недели">
+            <label class="day-chip"><input type="checkbox" value="1" checked /><span>Пн</span></label>
+            <label class="day-chip"><input type="checkbox" value="2" checked /><span>Вт</span></label>
+            <label class="day-chip"><input type="checkbox" value="3" checked /><span>Ср</span></label>
+            <label class="day-chip"><input type="checkbox" value="4" checked /><span>Чт</span></label>
+            <label class="day-chip"><input type="checkbox" value="5" checked /><span>Пт</span></label>
+            <label class="day-chip"><input type="checkbox" value="6" /><span>Сб</span></label>
+            <label class="day-chip"><input type="checkbox" value="0" /><span>Вс</span></label>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="reminderInput">Напоминание (опционально)</label>
+          <input id="reminderInput" type="time" />
+        </div>
+
+        <div class="modal-footer">
+          <button id="cancelModalBtn" class="btn btn-secondary" type="button">Отмена</button>
+          <button class="btn btn-primary" type="submit">Сохранить</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="dayDetailModal" class="modal-backdrop hidden day-detail-backdrop" role="dialog" aria-modal="true" aria-labelledby="dayDetailTitle" aria-describedby="dayDetailSummary" tabindex="-1">
+    <section class="modal-card day-detail-card">
+      <header class="modal-header">
+        <div>
+          <h2 id="dayDetailTitle">Записи за день</h2>
+          <p id="dayDetailSummary" class="panel-hint">Выполнено 0 из 0 запланированных привычек</p>
+        </div>
+        <button id="dayDetailCloseBtn" class="icon-btn" type="button" aria-label="Закрыть записи дня">✕</button>
+      </header>
+      <div id="dayDetailList" class="day-detail-list"></div>
+      <footer class="modal-footer day-detail-footer">
+        <button id="dayDetailCancelBtn" class="btn btn-secondary" type="button">Отмена</button>
+        <button id="dayDetailSaveBtn" class="btn btn-primary" type="button">Сохранить записи</button>
+      </footer>
+    </section>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
