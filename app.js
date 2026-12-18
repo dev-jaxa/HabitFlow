@@ -10,7 +10,8 @@
   const MAX_BACKUP_BYTES = 2 * 1024 * 1024;
   const MAX_DATES_PER_HABIT = 20000;
 
-  const THEMES = ["light", "dark", "monochrome", "nord", "gruvbox", "catppuccin"];
+  const THEMES = ["github-terminal", "light", "dark", "monochrome", "nord", "gruvbox", "catppuccin"];
+  const THEME_COLORS = { "github-terminal": "#0d1117", light: "#f4f6fb", dark: "#0f172a", monochrome: "#080808", nord: "#2e3440", gruvbox: "#282828", catppuccin: "#1e1e2e" };
   const EMOJIS = ["💧", "📚", "🏃", "🧘", "💻", "🥗", "🛌", "✍️"];
   const COLORS = ["#4f46e5", "#10b981", "#f59e0b", "#ef4444", "#ec4899", "#06b6d4"];
   const WEEKDAYS = [
@@ -302,7 +303,7 @@
     return {
       habits,
       preferences: {
-        theme: THEMES.includes(storedTheme) ? storedTheme : "nord",
+        theme: THEMES.includes(storedTheme) ? storedTheme : "github-terminal",
         soundEnabled: storedSound
       }
     };
@@ -367,6 +368,7 @@
   function applyTheme(theme, persist = true) {
     if (!THEMES.includes(theme)) return;
     document.documentElement.setAttribute("data-theme", theme);
+    document.querySelector('meta[name="theme-color"]').setAttribute("content", THEME_COLORS[theme]);
     els.themeSelect.value = theme;
     state.preferences.theme = theme;
     const saved = !persist || saveState();
@@ -1723,6 +1725,7 @@
   });
 
   document.documentElement.setAttribute("data-theme", state.preferences.theme);
+  document.querySelector('meta[name="theme-color"]').setAttribute("content", THEME_COLORS[state.preferences.theme]);
   els.themeSelect.value = state.preferences.theme;
   updateSoundButton();
   render();

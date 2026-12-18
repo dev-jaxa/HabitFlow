@@ -35,6 +35,30 @@
   --shadow: 0 10px 28px rgba(0, 0, 0, 0.38);
 }
 
+[data-theme="github-terminal"] {
+  --bg: #0d1117;
+  --sidebar-bg: #010409;
+  --surface: #161b22;
+  --surface-muted: #21262d;
+  --text: #f0f6fc;
+  --text-muted: #8b949e;
+  --border: #30363d;
+  --primary: #2f81f7;
+  --primary-hover: #58a6ff;
+  --primary-contrast: #ffffff;
+  --success: #3fb950;
+  --streak: #d29922;
+  --danger: #f85149;
+  --shadow: 0 10px 28px rgba(1, 4, 9, 0.48);
+}
+
+[data-theme="github-terminal"] .nav-section-label::before,
+[data-theme="github-terminal"] .panel-header h2::before {
+  content: "❯ ";
+  color: var(--primary);
+  font-family: var(--font-mono);
+}
+
 [data-theme="monochrome"] {
   --bg: #080808;
   --sidebar-bg: #0e0e0e;
